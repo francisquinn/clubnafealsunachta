@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 const pageTitle = "Privacy Policy";
-const lastUpdated = "11 November 2026";
+const lastUpdated = "8 December 2026";
 ---
 
 <BaseLayout pageTitle={pageTitle}>
@@ -30,7 +30,12 @@ const lastUpdated = "11 November 2026";
           <strong>Member account:</strong> if you join the club through the
           site, we store your username, email address, a hashed (never
           plain-text) password, when you joined, and when your email address
-          was confirmed.
+          was confirmed. If you sign in with Google, Google tells us your
+          email address, name and profile photo, and we store an ID for your
+          Google account; your name is only used to suggest a username. You
+          don't need a password with us then. If you join this way, we copy
+          your Google photo into our own storage as your profile photo, and
+          you can change it any time in your profile settings.
         </li>
         <li>
           <strong>Profile:</strong> you can add your full name and a profile
@@ -98,6 +103,10 @@ const lastUpdated = "11 November 2026";
       </p>
       <ul>
         <li>
+          <strong>Google</strong> (United States) — only if you choose to sign
+          in with Google, which tells Google you're signing in to this site.
+        </li>
+        <li>
           <strong>Supabase</strong> — hosts our database and profile photos,
           including member accounts (data region: West EU (Ireland)).
         </li>
@@ -138,6 +147,9 @@ const lastUpdated = "11 November 2026";
       <p>
         You can change your username, full name, photo, email address and
         password, and delete your account, yourself in your profile settings.
+        If you joined with Google you have no password, so your email can't be
+        changed there, and deleting your account is confirmed by an emailed
+        link.
         Deleting your account removes your account, profile photo, chapter
         memberships, any chapter admin rights, and RSVPs. Posts and events
         you published stay on the site, credited to "Former member" instead
@@ -157,7 +169,9 @@ const lastUpdated = "11 November 2026";
 
       <h2>Cookies</h2>
       <p>
-        We only use strictly necessary cookies, all set when you log in: one
+        We only use strictly necessary cookies. Signing in with Google sets
+        a short-lived one while you're over there. The rest are set when you
+        log in: one
         keeps you signed in, and two small ones let pages show your account
         menu and profile photo straight away. Your browser also keeps a copy
         of your username, name and photo for the same reason. We don't use

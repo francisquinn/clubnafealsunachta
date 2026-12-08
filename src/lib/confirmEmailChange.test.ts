@@ -50,7 +50,7 @@ describe('confirmEmailChange', () => {
     expect(await confirmEmailChange(token())).toBe('success');
     expect(state.updates).toEqual([
       {
-        values: { email: 'new@example.com', email_verified_at: expect.any(String) },
+        values: { email: 'new@example.com', email_verified_at: expect.any(String), google_sub: null },
         eq: [['id', 'm1'], ['email', 'old@example.com']],
         lt: [['email_change_sent_at', expect.any(String)]],
       },

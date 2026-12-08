@@ -19,7 +19,9 @@ export async function hashPassword(password: string): Promise<string> {
   return `${salt}:${hash.toString("hex")}`;
 }
 
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+// stored is null for members who joined with Google (#250): no password matches.
+export async function verifyPassword(password: string, stored: string | null): Promise<boolean> {
+  if (!stored) return false;
   const colonIdx = stored.indexOf(":");
   if (colonIdx === -1) return false;
   const salt = stored.slice(0, colonIdx);
@@ -93,6 +95,27 @@ export function verifyEmailChangeToken(token: string): { memberId: string; oldEm
   }
 }
 
+const DELETE_ACCOUNT_TOKEN_DURATION = "1h";
+
+// #250: emailed to a member with no password to confirm deleting their account.
+export function createDeleteAccountToken(memberId: string): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is not set");
+  return jwt.sign({ memberId, purpose: "delete-account" }, secret, { expiresIn: DELETE_ACCOUNT_TOKEN_DURATION });
+}
+
+export function verifyDeleteAccountToken(token: string): { memberId: string; iat?: number } | null {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return null;
+  try {
+    const payload = jwt.verify(token, secret) as { memberId?: string; purpose?: string; iat?: number };
+    if (payload.purpose !== "delete-account" || !payload.memberId) return null;
+    return { memberId: payload.memberId, iat: payload.iat };
+  } catch {
+    return null;
+  }
+}
+
 const PASSWORD_RESET_TOKEN_DURATION = "1h";
 
 // Ties a reset token to the password it was issued against: the token embeds
@@ -100,11 +123,13 @@ const PASSWORD_RESET_TOKEN_DURATION = "1h";
 // reset or any other route) every outstanding link stops verifying. Gives
 // single-use links without a token table. The fingerprint is a truncated
 // SHA-256 of the hash, so the token doesn't leak the (salted) hash itself.
-function passwordFingerprint(passwordHash: string): string {
-  return createHash("sha256").update(passwordHash).digest("hex").slice(0, 16);
+// A member with no password fingerprints as the empty string, so their link
+// stops working once they set one.
+function passwordFingerprint(passwordHash: string | null): string {
+  return createHash("sha256").update(passwordHash ?? "").digest("hex").slice(0, 16);
 }
 
-export function createPasswordResetToken(memberId: string, passwordHash: string): string {
+export function createPasswordResetToken(memberId: string, passwordHash: string | null): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) throw new Error("JWT_SECRET is not set");
   return jwt.sign(
@@ -128,7 +153,7 @@ export function verifyPasswordResetToken(token: string): { memberId: string; fp:
   }
 }
 
-export function isPasswordResetTokenCurrent(fp: string, passwordHash: string): boolean {
+export function isPasswordResetTokenCurrent(fp: string, passwordHash: string | null): boolean {
   return fp === passwordFingerprint(passwordHash);
 }
 

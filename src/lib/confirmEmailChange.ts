@@ -19,7 +19,9 @@ export async function confirmEmailChange(token: string | null): Promise<EmailCha
   const { data, error } = await supabaseAdmin
     .from('members')
     // Opening the link proves the member reads the new inbox.
-    .update({ email: payload.newEmail, email_verified_at: new Date().toISOString() })
+    // #250: Google was linked through the old address, so it's unlinked. Only
+    // members with a password can ask to change email, so they keep a way in.
+    .update({ email: payload.newEmail, email_verified_at: new Date().toISOString(), google_sub: null })
     .eq('id', payload.memberId)
     .eq('email', payload.oldEmail)
     // iat is in whole seconds, the stamp in milliseconds.

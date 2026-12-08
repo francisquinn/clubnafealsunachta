@@ -5,9 +5,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // `.from().select().eq().single()` / `.update().eq().eq().select()` chains and
 // the email sender is mocked so we can assert when a link is (not) sent.
 const state = vi.hoisted(() => ({
-  member: null as { id: string; password_hash: string; email_verified_at: string | null } | null,
+  member: null as { id: string; password_hash: string | null; email_verified_at: string | null } | null,
   updateRows: [{ id: 'member-1' }] as { id: string }[],
   update: vi.fn(),
+  isFilters: vi.fn(),
 }));
 
 vi.mock('astro:actions', async () => (await import('../test/astroActions')).mockActionModule());
@@ -20,6 +21,10 @@ vi.mock('../lib/supabase', () => ({
         state.update(values);
         const chain = {
           eq: () => chain,
+          is: (...args: unknown[]) => {
+            state.isFilters(...args);
+            return chain;
+          },
           select: () => Promise.resolve({ data: state.updateRows, error: null }),
         };
         return chain;
@@ -148,5 +153,26 @@ describe('resetPassword', () => {
     await expect(reset(form({ token, new_password: 'weak', confirm_password: 'weak' }), context)).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     await expect(reset(form({ token, new_password: 'Newpassword1', confirm_password: 'Different1' }), context)).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     expect(state.update).not.toHaveBeenCalled();
+  });
+});
+
+// #250
+describe('resetPassword and Google', () => {
+  const submit = (hash: string | null) => {
+    state.member = { id: 'member-1', password_hash: hash, email_verified_at: '2026-01-01' };
+    const token = createPasswordResetToken('member-1', hash);
+    return reset(form({ token, new_password: 'New-passw0rd', confirm_password: 'New-passw0rd' }), context);
+  };
+
+  it('unlinks Google when the member had a password', async () => {
+    await submit('salt:old');
+    expect(state.update.mock.calls[0]![0]).toMatchObject({ google_sub: null });
+    expect(state.isFilters).not.toHaveBeenCalled();
+  });
+
+  it('sets a first password without unlinking, guarded on there being none', async () => {
+    await submit(null);
+    expect(state.update.mock.calls[0]![0]).not.toHaveProperty('google_sub');
+    expect(state.isFilters).toHaveBeenCalledWith('password_hash', null);
   });
 });

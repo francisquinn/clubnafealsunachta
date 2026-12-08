@@ -1,0 +1,31 @@
+---
+export const prerender = false;
+import BaseLayout from "../layouts/BaseLayout.astro";
+import GoogleAccountForm from "../components/GoogleAccountForm/GoogleAccountForm";
+import { PENDING_COOKIE, readPending, suggestUsername } from "../lib/googleAuth";
+
+const step = Astro.url.searchParams.get("step");
+const kind = step === "signup" || step === "link" ? step : null;
+const pending = kind ? readPending(kind, Astro.cookies.get(PENDING_COOKIE)?.value) : null;
+const errors: Record<string, string> = {
+  unconfirmed: "There's an unconfirmed account for that email. Confirm it from the email we sent, then try again.",
+  "other-google": "The account for that email is connected to a different Google account. Log in with your password, or use \"Forgot your password?\" on the login form to set one.",
+};
+const message = errors[Astro.url.searchParams.get("error") ?? ""] ?? "We couldn't sign you in with Google. Please try again.";
+const pageTitle = pending ? (kind === "signup" ? "Choose a username" : "Connect Google") : "Google sign-in";
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <section class="cnf-section">
+    <h1>{pageTitle}</h1>
+    {kind && pending ? (
+      <GoogleAccountForm client:load step={kind} email={pending.email} suggestedUsername={suggestUsername(pending.name)} />
+    ) : (
+      <>
+        <p>{message}</p>
+        <p><a href="/api/auth/google">Try Google again</a></p>
+      </>
+    )}
+  </section>
+</BaseLayout>

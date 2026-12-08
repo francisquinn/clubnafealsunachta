@@ -4,7 +4,9 @@ CREATE TABLE members (
   full_name         TEXT,
   display_full_name BOOLEAN DEFAULT FALSE NOT NULL,
   email             TEXT UNIQUE NOT NULL,
-  password_hash     TEXT NOT NULL,
+  password_hash     TEXT,
+  google_sub        TEXT UNIQUE,
+  delete_link_sent_at TIMESTAMP WITH TIME ZONE,
   is_admin          BOOLEAN DEFAULT FALSE NOT NULL,
   email_verified_at TIMESTAMP WITH TIME ZONE,
   created_at        TIMESTAMP WITH TIME ZONE DEFAULT NOW()

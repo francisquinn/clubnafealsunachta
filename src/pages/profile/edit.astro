@@ -18,7 +18,7 @@ if (!payload) {
 // chapter query fails, so a failed one returns null instead of throwing.
 const [{ data: member }, chapters] = await Promise.all([
   supabaseAdmin
-    ? supabaseAdmin.from("members").select("username, email, full_name, display_full_name, avatar_url").eq("id", payload.memberId).single()
+    ? supabaseAdmin.from("members").select("username, email, full_name, display_full_name, avatar_url, password_hash").eq("id", payload.memberId).single()
     : Promise.resolve({ data: null }),
   loadMemberChapters(payload.memberId),
 ]);
@@ -37,6 +37,7 @@ if (!member) {
     <AccountForm
       client:load
       initialMemberId={payload.memberId}
+      hasPassword={member.password_hash !== null}
       initialUsername={member.username}
       initialEmail={member.email}
       initialFullName={member.full_name}
@@ -45,6 +46,6 @@ if (!member) {
       showChapters={chapters !== null}
       chapters={chapters ?? []}
     />
-    <DeleteAccount client:load />
+    <DeleteAccount client:load hasPassword={member.password_hash !== null} />
   </section>
 </BaseLayout>
