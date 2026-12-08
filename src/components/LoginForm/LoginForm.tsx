@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { actions } from "astro:actions";
+import GoogleButton from "../GoogleButton/GoogleButton";
 import "../../styles/form.css";
 
 interface LoginFormProps {
@@ -119,6 +120,7 @@ export default function LoginForm({ defaultIdentifier = "", onSuccess = () => { 
       <button type="submit" disabled={loading} aria-busy={loading} className={`cnf-form__submit cnf-button cnf-button__gold${loading ? " cnf-button--loading" : ""}`}>
         <span className="cnf-button__text">Log in</span>
       </button>
+      <GoogleButton />
     </form>
   );
 }

@@ -107,12 +107,21 @@ export const resetPassword = defineAction({
     // with the same link both pass the check above: only the first matches.
     // sessions_valid_after logs out every session issued before this reset -
     // that's the point of resetting a password you may have lost control of.
-    const { data: updated, error } = await supabaseAdmin
+    const update = supabaseAdmin
       .from('members')
-      .update({ password_hash, sessions_valid_after: new Date().toISOString() })
-      .eq('id', payload.memberId)
-      .eq('password_hash', member.password_hash)
-      .select('id');
+      .update({
+        password_hash,
+        sessions_valid_after: new Date().toISOString(),
+        // #250: a reset ends every way in, a linked Google account included.
+        // Not for a first password, where Google is how they joined.
+        ...(member.password_hash === null ? {} : { google_sub: null }),
+      })
+      .eq('id', payload.memberId);
+    // SQL "= NULL" matches nothing, so a first password needs "is null".
+    const guarded = member.password_hash === null
+      ? update.is('password_hash', null)
+      : update.eq('password_hash', member.password_hash);
+    const { data: updated, error } = await guarded.select('id');
 
     if (error) {
       throw new ActionError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to update password' });

@@ -5,7 +5,7 @@ import { renderPasswordResetEmail } from "./emailTemplate";
 export async function sendPasswordResetEmail(
   email: string,
   memberId: string,
-  passwordHash: string,
+  passwordHash: string | null,
   origin: string,
 ): Promise<void> {
   if (!isEmailConfigured()) {

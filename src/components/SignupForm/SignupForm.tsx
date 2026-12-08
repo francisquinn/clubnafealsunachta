@@ -3,6 +3,7 @@ import { actions } from "astro:actions";
 import { validateUsername, validatePassword } from "../../utils/validation";
 import { isValidEmail } from "../../utils/script";
 import Checkbox from "../Checkbox/Checkbox";
+import GoogleButton from "../GoogleButton/GoogleButton";
 import "../../styles/form.css";
 
 interface SignupFormProps {
@@ -166,6 +167,7 @@ export default function SignupForm({ onSwitchToLogin, isAdmin = false }: SignupF
       <button type="submit" disabled={status === "loading"} aria-busy={status === "loading"} className={`cnf-form__submit cnf-button cnf-button__gold${status === "loading" ? " cnf-button--loading" : ""}`}>
         <span className="cnf-button__text">{isAdmin ? "Add member" : "Join"}</span>
       </button>
+      {!isAdmin && <GoogleButton />}
     </form>
   );
 }
