@@ -1,0 +1,17 @@
+---
+export const prerender = false;
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ConfirmDeleteForm from "../components/ConfirmDeleteForm/ConfirmDeleteForm";
+
+const token = Astro.url.searchParams.get("token") ?? "";
+const pageTitle = "Delete your account";
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <meta slot="head" name="referrer" content="no-referrer" />
+  <section class="cnf-section">
+    <h1>{pageTitle}</h1>
+    <ConfirmDeleteForm client:load token={token} />
+  </section>
+</BaseLayout>

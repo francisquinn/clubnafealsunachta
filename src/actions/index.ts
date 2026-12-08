@@ -12,6 +12,8 @@ import { uploadAvatar } from './avatar';
 import { deleteAccount } from './deleteAccount';
 import { resendVerification } from './resendVerification';
 import { requestEmailChange } from './changeEmail';
+import { requestAccountDeletion, confirmAccountDeletion } from './deleteAccountLink';
+import { completeGoogleSignup, linkGoogleAccount } from './google';
 
 export const server = {
   createEvent,
@@ -39,4 +41,8 @@ export const server = {
   deleteAccount,
   resendVerification,
   requestEmailChange,
+  requestAccountDeletion,
+  confirmAccountDeletion,
+  completeGoogleSignup,
+  linkGoogleAccount,
 };

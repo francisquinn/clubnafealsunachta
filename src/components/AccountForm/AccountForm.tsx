@@ -25,6 +25,8 @@ function validateAvatarFile(file: File): string | null {
 }
 
 interface Props {
+  // False for a member who joined with Google (#250).
+  hasPassword?: boolean;
   initialMemberId: string;
   initialUsername: string;
   initialEmail: string;
@@ -38,6 +40,7 @@ interface Props {
 type ChapterState = { emails: boolean };
 
 export default function AccountForm({
+  hasPassword = true,
   initialMemberId,
   initialUsername,
   initialEmail,
@@ -279,9 +282,9 @@ export default function AccountForm({
           onSaved={setName}
         />
 
-        <ChangeEmail email={initialEmail} />
+        <ChangeEmail email={initialEmail} canChange={hasPassword} />
 
-        <ChangePassword />
+        {hasPassword && <ChangePassword />}
       </fieldset>
 
       {showChapters && (

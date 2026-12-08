@@ -7,13 +7,14 @@ import "../../styles/form.css";
 
 interface ChangeEmailProps {
   email: string;
+  canChange?: boolean;
 }
 
 // #219: the email in the account form's "Account details". Shows the
 // current address; the button opens a modal for the new one and the
 // member's password. Nothing switches until the link sent to the new
 // address is opened.
-export default function ChangeEmail({ email }: ChangeEmailProps) {
+export default function ChangeEmail({ email, canChange = true }: ChangeEmailProps) {
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,15 +74,17 @@ export default function ChangeEmail({ email }: ChangeEmailProps) {
         <div className="cnf-form__input-row">
           {/* No name: it's display only, so the account form doesn't submit it. */}
           <input id="current-email" type="email" className="cnf-form__input cnf-form__input--readonly" value={email} readOnly />
-          <button
-            ref={openButtonRef}
-            type="button"
-            className="cnf-button cnf-button__secondary"
-            onClick={() => setOpen(true)}
-          >
-            {/* Screen readers still hear "Change email" out of context. */}
-            <span className="cnf-button__text">Change<span className="cnf-visually-hidden"> email</span></span>
-          </button>
+          {canChange && (
+            <button
+              ref={openButtonRef}
+              type="button"
+              className="cnf-button cnf-button__secondary"
+              onClick={() => setOpen(true)}
+            >
+              {/* Screen readers still hear "Change email" out of context. */}
+              <span className="cnf-button__text">Change<span className="cnf-visually-hidden"> email</span></span>
+            </button>
+          )}
         </div>
       </div>
       {/* The live region stays put; the message only appears once there's

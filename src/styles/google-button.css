@@ -1,0 +1,50 @@
+/* Google's "light" custom-button style (#250): white fill, neutral border,
+   Roboto Medium 14px, 20px G logo. Deliberately not themed in club colours. */
+.cnf-google-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  /* Same as .cnf-button, so it lines up with the Log in button. */
+  padding: 1rem 1.5rem;
+  border: 1px solid #747775;
+  border-radius: var(--border-radius);
+  background-color: #ffffff;
+  color: #1f1f1f;
+  font-family: "Roboto", arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cnf-google-button:hover {
+  background-color: #f8f9fa;
+}
+
+.cnf-google-button:focus-visible {
+  outline: 2px solid #1f1f1f;
+  outline-offset: 2px;
+}
+
+/* "or" between the form's own submit button and the Google one. */
+.cnf-google-button__divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: hsl(var(--color-grey));
+  font-size: 0.875rem;
+}
+
+.cnf-google-button__divider::before,
+.cnf-google-button__divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid color-mix(in hsl, hsl(var(--color-grey)) 35%, transparent);
+}
+
+.cnf-google-button__logo {
+  flex: none;
+}
