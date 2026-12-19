@@ -65,7 +65,6 @@ export default function TopicForm({ mode, initialData }: TopicFormProps) {
           maxLength={MAX_TOPIC_TITLE_LENGTH}
           required
         />
-        <small className="cnf-form__hint">Sentence case, e.g. "What is consent?"</small>
       </div>
 
       {status === "error" && <div className="cnf-form__message--error">{errorMessage}</div>}
