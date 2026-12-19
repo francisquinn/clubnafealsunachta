@@ -38,14 +38,14 @@ export type TopicSuggestionResult = { saved: number; duplicates: number; failed:
 // Saves member suggestions as 'suggested' topics. A title already in the bank
 // or pending is dropped (the unique index refuses it); any other failure is
 // counted and logged, never thrown, so the caller can still send its email.
-// suggestedByName and suggestedByMemberId are only passed when the member
-// chose to show their name; the id lets account deletion clear the name.
+// suggestedByMemberId is only passed when the member chose to show their
+// name; the admin page looks the name up from it, and it is cleared when the
+// member deletes their account.
 export async function saveTopicSuggestions(
   client: SupabaseClient,
-  { titles, chapterId, suggestedByName, suggestedByMemberId }: {
+  { titles, chapterId, suggestedByMemberId }: {
     titles: string[];
     chapterId: number;
-    suggestedByName: string | null;
     suggestedByMemberId: string | null;
   },
 ): Promise<TopicSuggestionResult> {
@@ -56,7 +56,6 @@ export async function saveTopicSuggestions(
         title,
         status: 'suggested',
         suggested_chapter_id: chapterId,
-        suggested_by_name: suggestedByName,
         suggested_by_member_id: suggestedByMemberId,
       });
       if (!error) result.saved++;

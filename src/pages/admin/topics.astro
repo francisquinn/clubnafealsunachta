@@ -5,28 +5,34 @@ import TopicActions from "../../components/TopicActions/TopicActions";
 import Avatar from "../../components/Avatar/Avatar.astro";
 import { supabaseAdmin } from "../../lib/supabase";
 import { unwrapRelation } from "../../lib/supabaseRelations";
+import { getDisplayName, type DisplayableMember } from "../../lib/memberDisplay";
 
 // The topic bank, shared by every chapter, and the member suggestions waiting
 // to join it. Every admin sees and manages all of it.
 const { data, error } = supabaseAdmin
   ? await supabaseAdmin
       .from("topics")
-      .select("id, title, status, suggested_by_name, suggested_by_member_id, created_at, suggested_chapter:chapters(name), suggester:members(avatar_url)")
+      .select("id, title, status, suggested_by_member_id, created_at, suggested_chapter:chapters(name), suggester:members(username, full_name, display_full_name, avatar_url)")
       .order("title")
   : { data: null, error: { message: "Supabase admin client is not configured" } };
 if (error) console.error("Failed to load admin topics list:", error.message);
 
-const topics = (data ?? []).map((topic) => ({
-  id: topic.id as number,
-  title: topic.title as string,
-  status: topic.status as string,
-  suggestedBy: topic.suggested_by_name as string | null,
-  // Only set while the member who chose to show their name still exists.
-  suggesterId: topic.suggested_by_member_id as string | null,
-  suggesterAvatar: unwrapRelation(topic.suggester as { avatar_url: string | null } | { avatar_url: string | null }[] | null)?.avatar_url ?? null,
-  suggestedChapter: unwrapRelation(topic.suggested_chapter as { name: string } | { name: string }[] | null)?.name ?? null,
-  createdAt: new Date(topic.created_at as string),
-}));
+type Suggester = DisplayableMember & { avatar_url: string | null };
+
+const topics = (data ?? []).map((topic) => {
+  const suggester = unwrapRelation(topic.suggester as Suggester | Suggester[] | null);
+  return {
+    id: topic.id as number,
+    title: topic.title as string,
+    status: topic.status as string,
+    // Only set while the member who chose to show their name still exists.
+    suggesterId: topic.suggested_by_member_id as string | null,
+    suggestedBy: suggester ? getDisplayName(suggester) : null,
+    suggesterAvatar: suggester?.avatar_url ?? null,
+    suggestedChapter: unwrapRelation(topic.suggested_chapter as { name: string } | { name: string }[] | null)?.name ?? null,
+    createdAt: new Date(topic.created_at as string),
+  };
+});
 
 const suggestions = topics
   .filter((t) => t.status === "suggested")
@@ -104,9 +110,9 @@ const bank = topics.filter((t) => t.status === "available");
                         <span class="cnf-admin-suggester__name">{topic.suggestedBy}</span>
                       </span>
                     ) : (
-                      // A topic with a chapter came in as a suggestion sent without a name;
-                      // imported and admin-added topics have neither, so stay blank.
-                      topic.suggestedChapter && <span class="cnf-admin-anonymous">Anonymous</span>
+                      // No member: a suggestion sent without a name, a suggester who has
+                      // since deleted their account, or a topic added by hand.
+                      <span class="cnf-admin-anonymous">Anonymous</span>
                     )}
                   </td>
                   <td><TopicActions id={topic.id} title={topic.title} kind="topic" client:load /></td>
