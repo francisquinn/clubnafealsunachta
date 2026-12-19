@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { actions } from "astro:actions";
 
 // Row buttons on /admin/topics. A pending suggestion gets Approve / Reject;
 // a topic in the bank gets Delete. Each asks first where it can't be undone,
-// then reloads the list.
+// then reloads the list. In the bank's table a failure is shown on its own
+// full-width line under the row (a row added after it), not squeezed into the
+// narrow icon cell.
 type TopicActionsProps = {
   id: number;
   title: string;
@@ -13,6 +16,24 @@ type TopicActionsProps = {
 export default function TopicActions({ id, title, kind }: TopicActionsProps) {
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const [errorCell, setErrorCell] = useState<HTMLTableCellElement | null>(null);
+
+  useEffect(() => {
+    const row = rootRef.current?.closest("tr");
+    if (!errorMessage || !row) {
+      setErrorCell(null);
+      return;
+    }
+    const errorRow = document.createElement("tr");
+    errorRow.className = "cnf-admin-error-row";
+    const cell = document.createElement("td");
+    cell.colSpan = row.children.length;
+    errorRow.appendChild(cell);
+    row.after(errorRow);
+    setErrorCell(cell);
+    return () => errorRow.remove();
+  }, [errorMessage]);
 
   async function run(action: "approve" | "reject" | "delete") {
     if (action === "reject" && !window.confirm(`Reject and delete the suggestion "${title}"?`)) return;
@@ -36,7 +57,7 @@ export default function TopicActions({ id, title, kind }: TopicActionsProps) {
   }
 
   return (
-    <span className="cnf-topic-actions">
+    <span className="cnf-topic-actions" ref={rootRef}>
       {kind === "suggestion" ? (
         <>
           <button
@@ -104,11 +125,18 @@ export default function TopicActions({ id, title, kind }: TopicActionsProps) {
           </button>
         </>
       )}
-      {errorMessage && (
+      {errorMessage && !rootRef.current?.closest("tr") && (
         <span className="cnf-form__message--error" role="alert">
           {errorMessage}
         </span>
       )}
+      {errorMessage && errorCell &&
+        createPortal(
+          <span className="cnf-form__message--error" role="alert">
+            {errorMessage}
+          </span>,
+          errorCell,
+        )}
     </span>
   );
 }
