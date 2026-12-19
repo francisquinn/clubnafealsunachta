@@ -261,21 +261,88 @@
   white-space: nowrap;
 }
 
+/* A failed delete: its message sits on its own full-width line under the
+   row, in a row of its own (added by TopicActions). */
+.cnf-admin-table .cnf-admin-error-row > td:last-child:not([data-label]) {
+  position: static;
+  width: auto;
+  text-align: left;
+  white-space: normal;
+  padding-top: 0;
+}
+
+.cnf-admin-error-row .cnf-form__message--error {
+  display: block;
+  margin: 0;
+}
+
 /* A suggestion sent without a name. */
 .cnf-admin-anonymous {
   font-size: inherit;
   color: hsl(var(--color-grey));
 }
 
-/* Phones: the bank scrolls sideways, so keep the name column wide enough to
-   read and cut a long name at a fixed width instead. */
+/* Phones: the bank fits the screen instead of scrolling sideways (the pinned
+   action icons used to cover half of "Suggested by"). The title takes what
+   is left and wraps, "Suggested by" gets a fixed width where a long name is
+   cut with an ellipsis, and the icons keep the narrow last column. */
 @media (max-width: 768px) {
-  .cnf-admin-table--topics td:nth-child(2) {
-    min-width: 9rem;
+  .cnf-admin-table--topics {
+    table-layout: fixed;
   }
 
-  .cnf-admin-table--topics .cnf-admin-suggester__name {
-    max-width: 6.5rem;
+  .cnf-admin-table--topics th,
+  .cnf-admin-table--topics td {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .cnf-admin-table--topics th:first-child,
+  .cnf-admin-table--topics td:first-child {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .cnf-admin-table--topics th:nth-child(2),
+  .cnf-admin-table--topics td:nth-child(2) {
+    width: 7.5rem;
+    overflow: hidden;
+  }
+
+  .cnf-admin-table--topics th {
+    white-space: normal;
+  }
+
+  .cnf-admin-table--topics th:last-child,
+  .cnf-admin-table--topics td:last-child:not([data-label]) {
+    width: 6rem;
+  }
+
+  .cnf-admin-table--topics .cnf-topic-actions {
+    gap: 0;
+  }
+
+  .cnf-admin-table--topics .cnf-admin-icon {
+    flex-shrink: 0;
+  }
+}
+
+/* Very narrow phones (320px): give the title the room it needs so words
+   don't break mid-word, by narrowing "Suggested by" and the icons. */
+@media (max-width: 360px) {
+  .cnf-admin-table--topics th:nth-child(2),
+  .cnf-admin-table--topics td:nth-child(2) {
+    width: 5.5rem;
+  }
+
+  .cnf-admin-table--topics th:last-child,
+  .cnf-admin-table--topics td:last-child:not([data-label]) {
+    width: 5.5rem;
+  }
+
+  .cnf-admin-table--topics .cnf-admin-icon {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 }
 
