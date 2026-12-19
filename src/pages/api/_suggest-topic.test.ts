@@ -154,14 +154,13 @@ describe("POST /api/suggest-topic: topic bank", () => {
     expect(state.saveTopicSuggestions).toHaveBeenCalledWith(expect.anything(), {
       titles: ["Stoicism", "Luck"],
       chapterId: 7,
-      suggestedByName: null,
       suggestedByMemberId: null,
     });
   });
 
-  it("stores the shown name only when the member includes it", async () => {
+  it("stores the member id only when the member includes their name", async () => {
     await call({ topics: ["Stoicism"], chapterId: 7, includeName: true });
-    expect(state.saveTopicSuggestions).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ suggestedByName: "alice", suggestedByMemberId: expect.any(String) }));
+    expect(state.saveTopicSuggestions).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ suggestedByMemberId: expect.any(String) }));
   });
 
   it("saves nothing for a chapter the member isn't in", async () => {

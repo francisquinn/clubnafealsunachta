@@ -59,5 +59,5 @@ values
 -- A pending suggestion, so /admin/topics shows one. The bank itself comes
 -- from the 20261218120100_import_topics migration.
 
-insert into public.topics (title, status, suggested_chapter_id, suggested_by_name)
-values ('Is boredom good for you?', 'suggested', (select id from public.chapters where slug = 'trieste'), 'marco');
+insert into public.topics (title, status, suggested_chapter_id, suggested_by_member_id)
+values ('Is boredom good for you?', 'suggested', (select id from public.chapters where slug = 'trieste'), '00000000-0000-0000-0000-000000000002');

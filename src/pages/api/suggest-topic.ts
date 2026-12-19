@@ -66,7 +66,7 @@ export const POST: APIRoute = async ({ request }) => {
     const name = member.data ? getDisplayName(member.data as DisplayableMember) : null;
 
     // Topic bank: each suggestion also waits in /admin/topics for an admin to
-    // approve. The name is only stored when the member chose to show it, and
+    // approve. The member id is only stored when the member chose to show their name, and
     // a topic already in the bank or pending is dropped. Never blocks the
     // email: a failed save is logged and the suggestion still reaches the inbox.
     // The same cleaned list (trimmed, capped in length, repeats dropped) is
@@ -75,7 +75,6 @@ export const POST: APIRoute = async ({ request }) => {
     await saveTopicSuggestions(supabaseAdmin, {
       titles,
       chapterId,
-      suggestedByName: name,
       suggestedByMemberId: name ? session.memberId : null,
     });
 
