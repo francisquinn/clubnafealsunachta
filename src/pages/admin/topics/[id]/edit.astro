@@ -1,0 +1,35 @@
+---
+export const prerender = false;
+import AdminLayout from "../../../../layouts/AdminLayout.astro";
+import TopicForm from "../../../../components/TopicForm/TopicForm";
+import { supabaseAdmin } from "../../../../lib/supabase";
+import "../../../../styles/form.css";
+
+const id = Number(Astro.params.id);
+if (!Number.isInteger(id) || id <= 0 || !supabaseAdmin) {
+  return Astro.redirect("/admin/topics");
+}
+
+// Only topics in the bank are edited here; a pending suggestion is approved
+// or rejected from the list instead.
+const { data: topic, error } = await supabaseAdmin
+  .from("topics")
+  .select("id, title")
+  .eq("id", id)
+  .eq("status", "available")
+  .maybeSingle();
+
+if (error || !topic) {
+  return Astro.redirect("/admin/topics");
+}
+---
+
+<AdminLayout pageTitle={`Edit: ${topic.title}`}>
+  <section class="cnf-section">
+    <div class="cnf-admin-header">
+      <h1>Edit topic</h1>
+      <a href="/admin/topics">Back to topics</a>
+    </div>
+    <TopicForm mode="edit" initialData={{ id: topic.id, title: topic.title }} client:load />
+  </section>
+</AdminLayout>

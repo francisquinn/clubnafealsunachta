@@ -43,6 +43,36 @@ CREATE TABLE posts (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Topic bank, admin-only (RLS on, no policies). See
+-- migrations/20261218120000_add_topics.sql; suggested_chapter_id references
+-- chapters (ON DELETE SET NULL) there.
+CREATE TABLE topics (
+  id                   SERIAL PRIMARY KEY,
+  title                TEXT NOT NULL CHECK (btrim(title) <> ''),
+  status               TEXT NOT NULL DEFAULT 'available' CHECK (status IN ('suggested', 'available')),
+  suggested_chapter_id INTEGER,
+  suggested_by_name    TEXT,
+  suggested_by_member_id UUID REFERENCES members(id) ON DELETE SET NULL,
+  created_at           TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX topics_title_unique_idx ON topics (lower(btrim(title)));
+
+ALTER TABLE topics ENABLE ROW LEVEL SECURITY;
+
+-- Clears the suggester's name when their account is deleted (see the migration).
+CREATE FUNCTION clear_topic_suggester_name() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE topics SET suggested_by_name = NULL WHERE suggested_by_member_id = OLD.id;
+  RETURN OLD;
+END;
+$$;
+
+CREATE TRIGGER members_clear_topic_suggester_name
+  BEFORE DELETE ON members
+  FOR EACH ROW EXECUTE FUNCTION clear_topic_suggester_name();
+
 CREATE TABLE events (
   id          SERIAL PRIMARY KEY,
   name        TEXT NOT NULL,

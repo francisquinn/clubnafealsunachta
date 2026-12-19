@@ -1,6 +1,7 @@
 import { createEvent, updateEvent, getChapters, getVenues, getEventLive } from './events';
 import { createPost, updatePost } from './posts';
 import { createBook, updateBook } from './books';
+import { createTopic, updateTopic, deleteTopic, approveTopic, rejectTopic } from './topics';
 import { createMember } from './members';
 import { signup } from './signup';
 import { changePassword } from './changePassword';
@@ -25,6 +26,11 @@ export const server = {
   updatePost,
   createBook,
   updateBook,
+  createTopic,
+  updateTopic,
+  deleteTopic,
+  approveTopic,
+  rejectTopic,
   createMember,
   signup,
   changePassword,

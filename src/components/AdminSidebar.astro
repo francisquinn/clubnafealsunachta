@@ -1,5 +1,19 @@
 ---
+import { supabaseAdmin } from "../lib/supabase";
+
 const { pathname } = Astro.url;
+
+// Pending topic suggestions, shown as a badge next to Topics. A failed count
+// just hides the badge; it never breaks the admin page.
+let pendingSuggestions = 0;
+if (supabaseAdmin) {
+  const { count, error } = await supabaseAdmin
+    .from("topics")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "suggested");
+  if (error) console.error("Failed to count topic suggestions:", error.message);
+  else pendingSuggestions = count ?? 0;
+}
 ---
 
 <style>
@@ -42,6 +56,36 @@ const { pathname } = Astro.url;
     transition: background-color 0.15s, color 0.15s;
   }
 
+  /* Keep "Topics" and its dot together in the phone menu's row. */
+  .cnf-admin-sidebar__link {
+    white-space: nowrap;
+  }
+
+  /* Gold dot after "Topics" while suggestions are waiting. */
+  .cnf-admin-sidebar__dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: 0.4rem;
+    border-radius: 50%;
+    background-color: hsl(var(--color-gold));
+    vertical-align: middle;
+  }
+
+  /* Screen-reader-only text (form.css's .cnf-visually-hidden isn't loaded
+     on every admin page). */
+  .cnf-admin-sidebar__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .cnf-admin-sidebar__link:hover {
     color: hsl(var(--color-green));
   }
@@ -72,6 +116,14 @@ const { pathname } = Astro.url;
   <a
     class={`cnf-admin-sidebar__link ${pathname.startsWith("/admin/books") || pathname === "/admin/create-book" ? "cnf-admin-sidebar__link--active" : ""}`}
     href="/admin/books">Books</a
+  >
+  <a
+    class={`cnf-admin-sidebar__link ${pathname.startsWith("/admin/topics") || pathname === "/admin/create-topic" ? "cnf-admin-sidebar__link--active" : ""}`}
+    href="/admin/topics"
+    >Topics{pendingSuggestions > 0 && (
+      <span class="cnf-admin-sidebar__dot" aria-hidden="true"></span>
+      <span class="cnf-admin-sidebar__sr"> ({pendingSuggestions} pending suggestion{pendingSuggestions === 1 ? "" : "s"})</span>
+    )}</a
   >
   <a
     class={`cnf-admin-sidebar__link ${pathname.startsWith("/admin/members") || pathname === "/admin/create-member" ? "cnf-admin-sidebar__link--active" : ""}`}

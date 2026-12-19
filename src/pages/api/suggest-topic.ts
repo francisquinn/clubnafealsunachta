@@ -5,6 +5,7 @@ import { getSessionToken, verifySession } from "../../lib/auth";
 import { supabaseAdmin } from "../../lib/supabase";
 import { unwrapRelation } from "../../lib/supabaseRelations";
 import { getDisplayName, type DisplayableMember } from "../../lib/memberDisplay";
+import { MAX_TOPICS_PER_SUGGESTION, saveTopicSuggestions, uniqueTopicTitles } from "../../lib/topics";
 
 export const prerender = false;
 
@@ -35,6 +36,9 @@ export const POST: APIRoute = async ({ request }) => {
     if (!Array.isArray(topics) || topics.length === 0 || !topics.every((t: unknown) => typeof t === "string" && t.trim())) {
       return json("Please provide valid topic suggestions.", 400);
     }
+    if (topics.length > MAX_TOPICS_PER_SUGGESTION) {
+      return json(`Please suggest ${MAX_TOPICS_PER_SUGGESTION} topics or fewer.`, 400);
+    }
     if (!Number.isInteger(chapterId)) {
       return json("Please choose a chapter.", 400);
     }
@@ -61,14 +65,28 @@ export const POST: APIRoute = async ({ request }) => {
     }
     const name = member.data ? getDisplayName(member.data as DisplayableMember) : null;
 
+    // Topic bank: each suggestion also waits in /admin/topics for an admin to
+    // approve. The name is only stored when the member chose to show it, and
+    // a topic already in the bank or pending is dropped. Never blocks the
+    // email: a failed save is logged and the suggestion still reaches the inbox.
+    // The same cleaned list (trimmed, capped in length, repeats dropped) is
+    // saved and emailed.
+    const titles = uniqueTopicTitles(topics);
+    await saveTopicSuggestions(supabaseAdmin, {
+      titles,
+      chapterId,
+      suggestedByName: name,
+      suggestedByMemberId: name ? session.memberId : null,
+    });
+
     const transporter = createTransport();
 
     await transporter.sendMail({
       from: CLUB_FROM,
       to: import.meta.env.EMAIL_INFO,
       subject: `New topic suggestion(s) for ${chapterName}`,
-      text: `${topicSuggestionFrom({ chapterName, name })}\n\nSuggested topics: ${topics.join(", ")}`,
-      html: renderTopicSuggestionEmail({ topics, chapterName, name }),
+      text: `${topicSuggestionFrom({ chapterName, name })}\n\nSuggested topics: ${titles.join(", ")}`,
+      html: renderTopicSuggestionEmail({ topics: titles, chapterName, name }),
     });
 
     return json("Thanks for your suggestion(s)! Consider it added to my list :)", 200);

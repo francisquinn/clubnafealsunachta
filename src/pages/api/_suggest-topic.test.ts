@@ -10,6 +10,12 @@ const state = vi.hoisted(() => ({
   membership: null as Record<string, unknown> | null,
   membershipFilters: [] as unknown[][],
   sendMail: vi.fn() as Mock,
+  saveTopicSuggestions: vi.fn() as Mock,
+}));
+
+vi.mock("../../lib/topics", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/topics")>()),
+  saveTopicSuggestions: (...args: unknown[]) => state.saveTopicSuggestions(...args),
 }));
 
 vi.mock("../../lib/supabase", async () => {
@@ -62,6 +68,7 @@ beforeEach(() => {
   state.membership = { chapters: { name: "Dublin" } };
   state.membershipFilters = [];
   state.sendMail = vi.fn().mockResolvedValue({});
+  state.saveTopicSuggestions = vi.fn().mockResolvedValue({ saved: 1, duplicates: 0, failed: 0 });
 });
 
 describe("POST /api/suggest-topic", () => {
@@ -124,5 +131,49 @@ describe("POST /api/suggest-topic", () => {
     state.member = { ...MEMBER, display_full_name: true };
     await call({ topics: ["Stoicism"], chapterId: 1, includeName: true });
     expect(sentMail().text).toContain("From Alice Byrne, Dublin");
+  });
+});
+
+describe("POST /api/suggest-topic: limits and cleaning", () => {
+  it("refuses more than 10 topics", async () => {
+    const response = await call({ topics: Array.from({ length: 11 }, (_, i) => `Topic ${i}`), chapterId: 7 });
+    expect(response.status).toBe(400);
+    expect(state.saveTopicSuggestions).not.toHaveBeenCalled();
+  });
+
+  it("saves and emails the same cleaned list, repeats dropped", async () => {
+    await call({ topics: ["Luck", " luck ", "Boredom"], chapterId: 7 });
+    expect(state.saveTopicSuggestions).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ titles: ["Luck", "Boredom"] }));
+    expect(sentMail().text).toContain("Suggested topics: Luck, Boredom");
+  });
+});
+
+describe("POST /api/suggest-topic: topic bank", () => {
+  it("saves the suggestions for the chapter with no name by default", async () => {
+    await call({ topics: ["Stoicism", "Luck"], chapterId: 7 });
+    expect(state.saveTopicSuggestions).toHaveBeenCalledWith(expect.anything(), {
+      titles: ["Stoicism", "Luck"],
+      chapterId: 7,
+      suggestedByName: null,
+      suggestedByMemberId: null,
+    });
+  });
+
+  it("stores the shown name only when the member includes it", async () => {
+    await call({ topics: ["Stoicism"], chapterId: 7, includeName: true });
+    expect(state.saveTopicSuggestions).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ suggestedByName: "alice", suggestedByMemberId: expect.any(String) }));
+  });
+
+  it("saves nothing for a chapter the member isn't in", async () => {
+    state.membership = null;
+    await call({ topics: ["Stoicism"], chapterId: 2 });
+    expect(state.saveTopicSuggestions).not.toHaveBeenCalled();
+  });
+
+  it("still sends the email when some suggestions couldn't be saved", async () => {
+    state.saveTopicSuggestions = vi.fn().mockResolvedValue({ saved: 0, duplicates: 1, failed: 1 });
+    const res = await call({ topics: ["Freedom", "Luck"], chapterId: 7 });
+    expect(res.status).toBe(200);
+    expect(state.sendMail).toHaveBeenCalledTimes(1);
   });
 });
