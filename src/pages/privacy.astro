@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 const pageTitle = "Privacy Policy";
-const lastUpdated = "8 December 2026";
+const lastUpdated = "18 December 2026";
 ---
 
 <BaseLayout pageTitle={pageTitle}>
@@ -70,9 +70,11 @@ const lastUpdated = "8 December 2026";
         <li>
           <strong>Topic suggestions:</strong> only members can suggest topics,
           for a chapter they're in. The topics and the chapter are sent to our
-          inbox by email. Your name is only included if you choose to add it,
-          and then it's the name you show on your profile; otherwise the
-          suggestion just says it came from a member of that chapter.
+          inbox by email, and also saved on the site for the club's admins to
+          review and add to our list of discussion topics. Your name is only
+          included if you choose to add it, and then it's the name you show on
+          your profile; otherwise the suggestion just says it came from a
+          member of that chapter, and we don't store who sent it.
         </li>
         <li>
           <strong>Newsletter:</strong> if you subscribe, your email address
@@ -134,8 +136,11 @@ const lastUpdated = "8 December 2026";
         start creating an account but never confirm your email address, that
         unconfirmed signup is automatically deleted after about 30 days.
         Newsletter addresses are kept until you unsubscribe. Contact form
-        and topic suggestion messages aren't stored in a database, but the
-        email itself remains in our inbox until we delete it.
+        messages aren't stored in a database, but the email itself remains
+        in our inbox until we delete it. Topic suggestions are saved on the
+        site. Rejected ones are deleted. If you chose to add your name and
+        the suggestion is approved, the name stays next to the topic so we
+        can see who suggested it, until you delete your account.
       </p>
 
       <h2>Your rights</h2>
@@ -157,8 +162,8 @@ const lastUpdated = "8 December 2026";
         any newsletter email.
       </p>
       <p>
-        For anything else, such as a copy of your data or removing your
-        profile photo, email
+        For anything else, such as a copy of your data, removing your
+        profile photo, or removing your name from a topic you suggested, email
         <a href="mailto:info@clubnafealsunachta.com">info@clubnafealsunachta.com</a>
         and we'll handle your request directly.
       </p>

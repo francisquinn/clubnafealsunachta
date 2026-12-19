@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import AdminLayout from "../../layouts/AdminLayout.astro";
+import EditIconLink from "../../components/EditIconLink.astro";
 import { supabaseAdmin } from "../../lib/supabase";
 import { requireAdmin, scopeToAdminChapters } from "../../lib/auth";
 import { unwrapRelation } from "../../lib/supabaseRelations";
@@ -45,6 +46,7 @@ const sorted = (data ?? []).map((event) => ({
     ) : sorted.length === 0 ? (
       <p class="cnf-admin-empty">No events yet. Use "Create event" to add the first one.</p>
     ) : (
+    <div class="cnf-admin-table-scroll">
     <table class="cnf-admin-table">
       <thead>
         <tr>
@@ -60,11 +62,12 @@ const sorted = (data ?? []).map((event) => ({
             <td data-label="Name">{event.name}</td>
             <td data-label="Date">{formatBlogDate(event.date, event.timezone)}</td>
             <td data-label="Location">{event.is_online ? "Online" : event.venue?.name ?? "—"}</td>
-            <td><a href={`/admin/events/${event.slug}/edit`}>Edit</a></td>
+            <td><EditIconLink href={`/admin/events/${event.slug}/edit`} label={event.name} /></td>
           </tr>
         ))}
       </tbody>
     </table>
+    </div>
     )}
 
   </section>

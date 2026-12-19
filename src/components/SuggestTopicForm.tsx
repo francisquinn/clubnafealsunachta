@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type JSX } from "react";
 import Checkbox from "./Checkbox/Checkbox";
 import "../styles/form.css";
 import "../styles/suggest-topic.css";
+import { MAX_TOPICS_PER_SUGGESTION } from "../lib/topics";
 
 // #140: topics kept across the login modal's reload when the session has
 // expired mid-form, so the member only has to press Send again.
@@ -204,7 +205,7 @@ export default function TopicSuggestForm({ chapters, displayName }: TopicSuggest
               </div>
             </li>
           ))}
-          {renderAddRow()}
+          {topics.length < MAX_TOPICS_PER_SUGGESTION && renderAddRow()}
         </ul>
       </div>
     );

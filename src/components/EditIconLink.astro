@@ -1,0 +1,22 @@
+---
+// Pencil icon link for the Edit action in admin tables (styles in admin.css).
+// `label` names what's being edited, for screen readers.
+interface Props {
+  href: string;
+  label: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+<a href={href} class="cnf-admin-icon cnf-admin-icon--edit" aria-label={`Edit "${label}"`} title="Edit">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+    <path
+      d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"></path>
+  </svg>
+</a>

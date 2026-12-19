@@ -1,0 +1,16 @@
+---
+export const prerender = false;
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import TopicForm from "../../components/TopicForm/TopicForm";
+import "../../styles/form.css";
+---
+
+<AdminLayout pageTitle="Add Topic">
+  <section class="cnf-section">
+    <div class="cnf-admin-header">
+      <h1>Add topic</h1>
+      <a href="/admin/topics">Back to topics</a>
+    </div>
+    <TopicForm mode="create" client:load />
+  </section>
+</AdminLayout>

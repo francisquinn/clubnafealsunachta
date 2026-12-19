@@ -55,3 +55,9 @@ values
    now() - interval '10 days',
    'Some thoughts on why the best philosophical conversations happen over coffee, not in seminar rooms.',
    '00000000-0000-0000-0000-000000000002');
+
+-- A pending suggestion, so /admin/topics shows one. The bank itself comes
+-- from the 20261218120100_import_topics migration.
+
+insert into public.topics (title, status, suggested_chapter_id, suggested_by_name)
+values ('Is boredom good for you?', 'suggested', (select id from public.chapters where slug = 'trieste'), 'marco');

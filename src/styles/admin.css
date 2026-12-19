@@ -8,6 +8,7 @@
   display: flex;
   flex: 1;
   min-height: 0;
+  /* Same as the header's .cnf-nav, so the sidebar lines up with the logo. */
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
@@ -29,9 +30,35 @@
   color: hsl(var(--color-grey));
 }
 
+/* On narrow screens a table wider than the page scrolls sideways inside
+   this wrapper instead of the page; the row actions stay pinned (below). */
+.cnf-admin-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .cnf-admin-table {
   width: 100%;
   border-collapse: collapse;
+}
+
+/* Only the first column (the title/name) wraps; the rest stay on one line,
+   so rows stay compact and the table scrolls when it needs the room. */
+.cnf-admin-table th,
+.cnf-admin-table td:not(:first-child) {
+  white-space: nowrap;
+}
+
+.cnf-admin-table td:first-child {
+  min-width: 10rem;
+}
+
+/* Row actions stay in view while the table scrolls under them. */
+.cnf-admin-table td:last-child:not([data-label]),
+.cnf-admin-table th:last-child:empty {
+  position: sticky;
+  right: 0;
+  background-color: hsl(var(--color-beige));
 }
 
 .cnf-admin-table th,
@@ -39,6 +66,14 @@
   text-align: left;
   padding: 0.6rem 0.75rem;
   border-bottom: 1px solid hsla(var(--color-grey), 0.2);
+}
+
+/* The unlabelled last column holds the row's action icons: as narrow as
+   they are and flush right, so icons line up across every admin table. */
+.cnf-admin-table td:last-child:not([data-label]) {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .cnf-admin-table th {
@@ -49,49 +84,6 @@
   letter-spacing: 0.05em;
 }
 
-@media (max-width: 640px) {
-  .cnf-admin-table thead {
-    display: none;
-  }
-
-  .cnf-admin-table,
-  .cnf-admin-table tbody,
-  .cnf-admin-table tr,
-  .cnf-admin-table td {
-    display: block;
-    width: 100%;
-  }
-
-  .cnf-admin-table tr {
-    margin-bottom: 1rem;
-    border: 1px solid hsla(var(--color-grey), 0.2);
-    border-radius: 6px;
-    padding: 0.75rem;
-  }
-
-  .cnf-admin-table td {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    padding: 0.35rem 0;
-    border-bottom: none;
-  }
-
-  .cnf-admin-table td::before {
-    content: attr(data-label);
-    flex: 0 0 5.5rem;
-    font-weight: 600;
-    color: hsl(var(--color-grey));
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  /* Action cell has no data-label: drop the empty label slot */
-  .cnf-admin-table td:not([data-label])::before {
-    display: none;
-  }
-}
 
 @media (max-width: 768px) {
   .cnf-admin-shell {
@@ -102,4 +94,248 @@
   .cnf-admin-content {
     padding-top: 1rem;
   }
+}
+
+/* Topics: Approve / Reject / Delete look like the table's Edit links. */
+.cnf-topic-actions {
+  display: inline-flex;
+  /* Keep the icons side by side: the table column grows to fit them. */
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Icon actions in admin tables: pencil (edit, site green) and bin (delete,
+   red), no circle until hovered, so long lists stay quiet. */
+.cnf-admin-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.cnf-admin-icon--edit {
+  color: hsl(var(--color-green));
+}
+
+.cnf-admin-icon--delete {
+  color: hsl(var(--color-red));
+}
+
+.cnf-admin-icon:hover {
+  background-color: hsla(var(--color-grey), 0.12);
+}
+
+.cnf-admin-icon:focus-visible {
+  outline: 2px solid hsl(var(--color-gold));
+  outline-offset: 2px;
+}
+
+.cnf-admin-icon:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.cnf-admin-subheading {
+  margin: 2.5rem 0 1rem;
+}
+
+/* Two tables in a row get the same gap a subheading would give. */
+.cnf-admin-table-scroll + .cnf-admin-table-scroll,
+.cnf-admin-table-scroll + .cnf-admin-empty {
+  margin-top: 2.5rem;
+}
+
+/* Suggestions: round tick (approve, site green) and cross (reject, red). */
+.cnf-topic-actions__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: hsl(var(--color-white));
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.cnf-topic-actions__icon--approve {
+  background-color: hsl(var(--color-green));
+}
+
+.cnf-topic-actions__icon--reject {
+  background-color: hsl(var(--color-red));
+}
+
+.cnf-topic-actions__icon:hover {
+  opacity: 0.85;
+}
+
+.cnf-topic-actions__icon:focus-visible {
+  outline: 2px solid hsl(var(--color-gold));
+  outline-offset: 2px;
+}
+
+.cnf-topic-actions__icon:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* Admin sections fill the space beside the sidebar instead of the public
+   site's centred 70-80vw column (global.css): a 1rem gutter when the
+   sidebar stacks on top, 2rem beside it. */
+.cnf-admin-content .cnf-section {
+  width: auto;
+  padding: 0 1rem;
+}
+
+@media (min-width: 769px) {
+  .cnf-admin-content .cnf-section {
+    padding: 0 2rem;
+  }
+}
+
+/* Action icon sizes: a bit larger than the 2rem default on desktop, and a
+   touch larger again on phones and tablets. */
+.cnf-topic-actions__icon,
+.cnf-admin-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.cnf-topic-actions__icon svg,
+.cnf-admin-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .cnf-topic-actions__icon,
+  .cnf-admin-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* Topic bank, wide screens: the title takes 45%, the action icons a fixed
+   width, and "Suggested by" the rest. A long name is cut with an ellipsis
+   rather than widening the table. */
+@media (min-width: 769px) {
+  .cnf-admin-table--topics {
+    table-layout: fixed;
+  }
+
+  .cnf-admin-table--topics th:first-child,
+  .cnf-admin-table--topics td:first-child {
+    width: 45%;
+  }
+
+  .cnf-admin-table--topics th:last-child,
+  .cnf-admin-table--topics td:last-child:not([data-label]) {
+    width: 6.5rem;
+  }
+}
+
+.cnf-admin-suggester {
+  font-size: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.cnf-admin-suggester__name {
+  font-size: inherit;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A suggestion sent without a name. */
+.cnf-admin-anonymous {
+  font-size: inherit;
+  color: hsl(var(--color-grey));
+}
+
+/* Phones: the bank scrolls sideways, so keep the name column wide enough to
+   read and cut a long name at a fixed width instead. */
+@media (max-width: 768px) {
+  .cnf-admin-table--topics td:nth-child(2) {
+    min-width: 9rem;
+  }
+
+  .cnf-admin-table--topics .cnf-admin-suggester__name {
+    max-width: 6.5rem;
+  }
+}
+
+/* Suggestions: one card, in the event card's style (rounded, soft shadow),
+   holding a row per suggestion: the topic, a "who . where" line, and the
+   approve / reject buttons on the right. */
+.cnf-admin-suggestions {
+  margin: 2rem 0 2.5rem;
+  padding: 1.25rem 1.5rem 0.5rem;
+  border-radius: 20px;
+  background-color: hsl(var(--color-white));
+  box-shadow: var(--box-shadow-card);
+}
+
+.cnf-admin-suggestions__heading {
+  margin: 0 0 0.5rem;
+}
+
+.cnf-admin-suggestions__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cnf-admin-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid hsla(var(--color-grey), 0.2);
+}
+
+.cnf-admin-suggestion__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.cnf-admin-suggestion__title {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.cnf-admin-suggestion__meta,
+.cnf-admin-suggestion__meta span {
+  font-size: 0.9rem;
+}
+
+.cnf-admin-suggestion__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  color: hsl(var(--color-grey));
+}
+
+.cnf-admin-suggestion__meta .cnf-admin-suggester__name {
+  color: hsl(0, 0%, 0%);
+}
+
+.cnf-admin-suggestion__dot {
+  font-size: inherit;
 }

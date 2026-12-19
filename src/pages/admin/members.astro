@@ -22,6 +22,7 @@ if (error) console.error("Failed to load admin members list:", error.message);
     ) : (members ?? []).length === 0 ? (
       <p class="cnf-admin-empty">No members yet. Use "Add member" to add the first one.</p>
     ) : (
+    <div class="cnf-admin-table-scroll">
     <table class="cnf-admin-table">
       <thead>
         <tr>
@@ -44,6 +45,7 @@ if (error) console.error("Failed to load admin members list:", error.message);
         ))}
       </tbody>
     </table>
+    </div>
     )}
   </section>
 </AdminLayout>

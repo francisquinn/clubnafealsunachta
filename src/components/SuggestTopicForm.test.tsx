@@ -40,6 +40,18 @@ describe("SuggestTopicForm", () => {
     expect(screen.getByRole("button", { name: "Add a topic" })).toHaveFocus();
   });
 
+  it("stops offering 'Add a topic' once 10 topics are in, and offers it again after one is removed", () => {
+    render(<SuggestTopicForm chapters={TWO_CHAPTERS} displayName="aoife" />);
+    for (let i = 1; i <= 9; i++) addTopic(`Topic ${i}`);
+    expect(screen.getByRole("button", { name: "Add a topic" })).toBeInTheDocument();
+
+    addTopic("Topic 10");
+    expect(screen.queryByRole("button", { name: "Add a topic" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove Topic 3" }));
+    expect(screen.getByRole("button", { name: "Add a topic" })).toBeInTheDocument();
+  });
+
   it("closes the input on Escape without adding anything", () => {
     render(<SuggestTopicForm chapters={TWO_CHAPTERS} displayName="aoife" />);
     fireEvent.click(screen.getByRole("button", { name: "Add a topic" }));

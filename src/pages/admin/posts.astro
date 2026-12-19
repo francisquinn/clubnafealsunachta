@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import AdminLayout from "../../layouts/AdminLayout.astro";
+import EditIconLink from "../../components/EditIconLink.astro";
 import { getCollection } from "astro:content";
 import { formatBlogDate } from "../../utils/script";
 import { getDisplayName, FORMER_MEMBER } from "../../lib/memberDisplay";
@@ -22,6 +23,7 @@ const posts = (await getCollection("blog")).sort(
     {posts.length === 0 ? (
       <p class="cnf-admin-empty">No posts yet. Use "Create post" to add the first one.</p>
     ) : (
+    <div class="cnf-admin-table-scroll">
     <table class="cnf-admin-table">
       <thead>
         <tr>
@@ -37,11 +39,12 @@ const posts = (await getCollection("blog")).sort(
             <td data-label="Title">{post.data.title}</td>
             <td data-label="Date">{formatBlogDate(post.data.date)}</td>
             <td data-label="Author">{post.data.author ? getDisplayName(post.data.author) : FORMER_MEMBER}</td>
-            <td><a href={`/admin/posts/${post.id}/edit`}>Edit</a></td>
+            <td><EditIconLink href={`/admin/posts/${post.id}/edit`} label={post.data.title} /></td>
           </tr>
         ))}
       </tbody>
     </table>
+    </div>
     )}
   </section>
 </AdminLayout>
