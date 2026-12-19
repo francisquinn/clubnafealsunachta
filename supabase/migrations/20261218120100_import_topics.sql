@@ -2,9 +2,18 @@
 -- (85 topics, all unused). From here on the admin console is the master
 -- list. ON CONFLICT DO NOTHING keeps a re-run, or a title already added by
 -- hand, from failing.
+--
+-- The imported topics are credited to their author (the site owner): their
+-- member id and shown name are set so the bank's "Suggested by" column shows
+-- them. If that member doesn't exist (a local or preview database), the
+-- LEFT JOIN finds nothing and the topics import with no suggester.
 
-INSERT INTO public.topics (title, status)
-SELECT title, 'available'
+INSERT INTO public.topics (title, status, suggested_by_member_id, suggested_by_name)
+SELECT
+  imported.title,
+  'available',
+  m.id,
+  CASE WHEN m.display_full_name AND m.full_name IS NOT NULL THEN m.full_name ELSE m.username END
 FROM (VALUES
   ('Fitness'),
   ('Creativity'),
@@ -92,4 +101,5 @@ FROM (VALUES
   ('Spirituality'),
   ('Where''s the limit?')
 ) AS imported(title)
+LEFT JOIN public.members m ON m.id = 'df7b1ff5-0112-48c4-9161-de9bffa16d8e'
 ON CONFLICT DO NOTHING;
