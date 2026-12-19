@@ -49,6 +49,9 @@ if (supabaseAdmin) {
 
   .cnf-admin-sidebar__link {
     display: block;
+    /* Contains the absolutely positioned screen-reader text below, so it
+       can't sit outside the sidebar and widen the page on phones. */
+    position: relative;
     text-decoration: none;
     color: hsl(var(--color-grey));
     font-family: "Playfair Display", serif;
@@ -130,3 +133,75 @@ if (supabaseAdmin) {
     href="/admin/members">Members</a
   >
 </aside>
+
+<!-- On phones the link row scrolls sideways, and every link is a full page
+     load, which would reset it to the start. Remember where it was (for this
+     tab) and put it back, then make sure the current page's link is in view.
+     Inline and right after the row, so it runs before first paint. -->
+<script is:inline>
+  (function () {
+    var nav = document.querySelector(".cnf-admin-sidebar");
+    if (!nav) return;
+    var KEY = "cnf-admin-nav-scroll";
+
+    // Storage can be blocked (site-data settings, some private modes): then
+    // the row just starts at the beginning.
+    function read() {
+      try {
+        return parseInt(sessionStorage.getItem(KEY) || "0", 10) || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+    function save(value) {
+      try {
+        sessionStorage.setItem(KEY, String(value));
+      } catch (e) {}
+    }
+
+    // The value to put back. Read once, so a position the browser had to cap
+    // (the row not yet full width while the web font loads) never overwrites it.
+    var wanted = read();
+
+    // Scroll events caused by restoring are ignored; only the user's own
+    // scrolling is saved.
+    var restoring = false;
+    function restore() {
+      restoring = true;
+      if (wanted > 0) nav.scrollLeft = wanted;
+      showActive();
+      requestAnimationFrame(function () {
+        restoring = false;
+      });
+    }
+
+    // Arriving from outside the row (the header logo, a dashboard link) with
+    // the row scrolled elsewhere: bring the current page's link into view.
+    function showActive() {
+      var active = nav.querySelector(".cnf-admin-sidebar__link--active");
+      if (!active) return;
+      // Position within the row's scrollable content (offsetLeft would be
+      // relative to the page, as the row itself isn't positioned).
+      var left = active.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+      var right = left + active.offsetWidth;
+      if (left < nav.scrollLeft) nav.scrollLeft = left;
+      else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth;
+    }
+
+    restore();
+    // The web font can widen the links after first paint; try again then,
+    // unless the user has scrolled since.
+    window.addEventListener("load", function () {
+      if (nav.scrollLeft !== wanted) restore();
+    });
+    nav.addEventListener(
+      "scroll",
+      function () {
+        if (restoring) return;
+        wanted = Math.round(nav.scrollLeft);
+        save(wanted);
+      },
+      { passive: true },
+    );
+  })();
+</script>
